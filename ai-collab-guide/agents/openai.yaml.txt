@@ -1,0 +1,4 @@
+interface:
+  display_name: "AI Collab Guide"
+  short_description: "Collaborate carefully with this user: simple surgical code, protected semantics, evidence-backed conclusions"
+  default_prompt: "Use $ai-collab-guide for any coding or bug work with this user, or to quickly learn who they are: surface assumptions, keep edits simple and surgical, verify success explicitly, protect legacy semantics, demand hard evidence, and prepare review-ready outcomes."

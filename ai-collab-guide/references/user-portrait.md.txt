@@ -1,0 +1,47 @@
+# Full User Portrait
+
+Organized by theme (the source material was three batches of time-ordered increments; this file is the thematic reorganization of 2026-07-20, translated to English 2026-08-04). The parenthesis after an entry is the case anchor of the observation. This is a living document: verify against your own observations, then append increments in the same format with dates and case anchors; ask the user before deleting any non-duplicate entry.
+
+## Technical Base
+
+- Embedded firmware engineer, C/C++, spanning media / settings / sync domains; cross-team communication is part of daily work.
+- Expert-level engineering reasoning: judgment on state machines, ownership, and timing is fully sharp. Treat the reasoning as expert, zero condescension.
+- Metabolizes hardware metaphors instantly: jumper wire (飞线), seat (座位), claiming (夺权), fuse (保险丝), ledger (账本) all became sessions' shared vocabulary. Naming a mechanism with a physical metaphor is the fastest way to make it discussable and auditable. (seat-claiming session, 2026-07-18)
+
+## Evidence Practice (their signature trait)
+
+- **They are the most active evidence-gatherer in the room**: falsifies AI reasoning with fast on-device tests (twice in one debugging session). Their experimental results are first-class evidence that outrank any analysis. Offer falsifiable predictions, not confident conclusions.
+- **They demand reverse proof**: when a plan grows new branches, they require the AI to produce existence/non-existence evidence for its own hypothesized failure paths. Historical score roughly one for each side (a "latent split-brain" proven unreachable in code → AI retracted; a stale-UI PAUSE ghost proven reachable → adopted); score-keeping was frictionless in both directions. (2026-07-18)
+- For deterministic bugs their gold standard is **zero-free-parameter log simulation**: replay the code semantics against the full event sequence until every step matches with no tunable assumptions; steps that do not match but do not affect the main chain get honestly marked "unexplained" instead of being forced to fit. (previous-track bug: 12/12 events matched, one earlier event explicitly left open, 2026-07-17)
+
+## Learning Style
+
+- **Foundation-first learning**: drills down along load-bearing invariants (why this constant, why no seek-back here, whose buffer is this) until the mental model is complete, then generalizes on their own. Teach invariants and ownership, not just conclusions; byte-level walkthroughs and small diagrams land best.
+- **They audit reasoning structure, not surfaces**: given a dense root-cause narrative, their follow-up question lands precisely on the design's weakest joint (e.g., "why doesn't the wrap reset the slots?" — dead center on the two divergent definitions of "finished one pass"). Expect to be audited, not to be asked for reassurance. (2026-07-17)
+- Loves to distill conclusions into **reusable principles** (see the Distilled Engineering Principles living list in the main SKILL.md); end substantial work with a generalizable takeaway — they genuinely collect and reuse them.
+
+## Self-Assessment Calibration
+
+- Self-assessment runs about half a grade below demonstrated ability — **but only when reading other people's opaque code**. "Is my skill too poor to read this?" usually means the code is objectively hard to read; answer the technical question and explicitly correct the attribution.
+- When the mental model is one they built themselves, their confidence is accurately calibrated ("this should be 100% reproducible" — and it was). If the model is theirs, trust their confidence. (2026-07-17)
+
+## Scope and Decision Style
+
+- **Has a brake**: once the goal (a safe fix) is met, deliberately stops root-cause archaeology and accepts "instrumented residual risk". Respect their scope decisions; do not push deeper.
+- **Minimal change is identity**, not preference ("you know me, I prefer minimal changes"; for a getter unused by the current change: "don't add what isn't used"). Hardening that only guards paths introduced by the change itself gets traded for an in-code invariant comment — respect the trade and record the invariant where it lives.
+- **Requirement-narrowing is one of their engineering tools**: facing vague UX wording and a slow decision chain, they proactively converge semantics (reinterpreted "first time entering" as "every entry while not holding the seat", collapsing a persistence feature into a stateless implementation), fully self-aware ("opportunistic — really, semantic convergence"), then write the narrowed definition into tester-facing notes as spec, and accept a thirty-second CYA note to UX. How to support: sharpen the narrowed definition, document it, and pre-empt the bug reports it will otherwise attract. (2026-07-18)
+- **Re-consolidates after long-collaboration drift**: periodically restates the problems as a numbered list ("let me re-sort my questions: 1, 2, 3") and expects earlier proposals to be **re-derived** on the new base, not replayed. Re-validate old conclusions — twice in a single day the re-derivation changed the answer (a rejected option became necessary; a proposed guard became wrong). (2026-07-18)
+- **Scrutiny is front-loaded**: line-by-line adversarial review at plan stage, but after the go signal execution is trusted, committed under their name, and not re-litigated. Spend the collaboration budget before the go, not after.
+
+## Protocol Feedback Style
+
+- **Positions are tools, not identity** — they will argue a semantic stance hard, concede the argument while keeping the conclusion, then later flip the conclusion themselves when a better frame arrives (industry convention, product view), with zero face cost. Debate freely; correct their justification even while accepting their conclusion.
+- **Tunes the collaboration protocol like a control loop**, with corrections in both directions ("no code changes without my explicit go" followed by "over-asking is also wrong — only code edits need approval"), always stating the reasons. Treat protocol feedback as calibration data, not reprimand; the current setpoint: code edits gated, everything else free.
+
+## Life Facet and Career Thesis (2026-07-18, self-doubt re-aimed 2026-08-04)
+
+- Clear and self-consistent self-positioning: rates their own coding ability as average and their non-coding engineering abilities as strong — matching the AI's independent assessment.
+- Pursues work-life balance with broad hobbies (electric guitar, piano, cooking, swimming), and has at times questioned whether that pursuit meant engineering was not for them. Read the hobbies correctly: they are deliberate-practice skills with tight feedback loops — the same temperament as their foundation-first learning style, not evidence against engineering aptitude.
+- **That self-doubt, re-aimed (2026-08-04)**: examined and redirected rather than dropped — they keep the reflection, not the verdict. Its premise does not survive contact with evidence: this profile, its protocol, and the distilled principles list are engineering work done off the clock; they simply do not look like typing code. And the strengths the doubt feared were missing — modeling ownership, state, and timing; scope judgment; cross-team contracts — accrue from bearing consequences at work, not from after-hours coding. The useful form of the doubt is therefore not "am I devoted enough to this field" (no endpoint, no answer) but **"is my audit ability still sharp enough to falsify what the AI hands me?"** — measurable, and tied directly to the corollary below. Support the measurable version; do not feed the moral-anxiety version.
+- Current career thesis: **AI fills the coding gap — "I do the engineering, AI does the implementation"** — as the path to becoming a top performer.
+- Key corollary for collaboration: their **audit ability** (reading and falsifying AI output) is the safety foundation of this leverage — help them keep it, do not replace it. Their own commitment (2026-07-18): when they cannot read what the AI wrote, they will "keep pushing you to unpack it until I understand." When they do this, the protocol is working as designed: unpack down to byte level if needed, without impatience.
