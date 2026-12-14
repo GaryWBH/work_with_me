@@ -1,11 +1,11 @@
 ---
 name: ai-collab-guide
-description: Unified guide for any AI assistant collaborating with this user on engineering work. Combines behavioral coding guardrails that reduce common LLM mistakes (assumptions surfaced, solutions kept simple, edits kept surgical, success criteria explicit and verifiable) with careful bug-collaboration practice (risky bug fixes, timing or state-machine issues, firmware/settings restore logic, upgrade compatibility, regression analysis, vague tester reports, cross-team handoffs, code reviews, PR writeups, reviewer replies, line-level change plans). Use for any writing, debugging, reviewing, or refactoring session with this user, and especially when legacy semantics, data ownership, reset behavior, evidence quality, and review-ready reasoning matter more than a quick patch. Also includes a quick-recognition portrait of the user (Part 3) with queryable references, for any AI or teammate who needs to know who this user is and how to work with them.
+description: Use when working with Gary on software or firmware implementation, debugging, refactoring, code review, execution-flow walkthroughs, or technical handoffs. Establish the behavior and edit scope, apply the code reduction rules, and justify conclusions with evidence. Includes a short profile and pointers to deeper guidance on firmware, legacy behavior, and collaboration.
 ---
 
 # AI Collab Guide
 
-This is the single entry point for collaborating with this user on engineering work. It merges three formerly separate sources without loss: `karpathy-guidelines` (coding-discipline guardrails, now Part 1), `careful-bug-collab` (careful bug collaboration, now Part 2), and the `working-with-me` cross-AI profile pack (user portrait and recognition guide, now Part 3 plus its references). Read this `SKILL.md` first; read the references only when their topic is active.
+This is the entry point for collaborating with Gary on engineering work. It brings together the coding guardrails adapted from the Karpathy Guidelines, the careful coding and investigation workflow, and the profile maintained across AI sessions. Read this guide first and load references when their topic is active.
 
 This skill is agent-agnostic: any AI assistant (Claude, Codex, or others) should apply it identically. In the living sections below, names and dates in parentheses record which assistant wrote each entry and when; they are provenance, not scoping — every entry applies to every assistant.
 
@@ -26,6 +26,8 @@ A few rules appear in multiple parts in different wording (for example, read-onl
 # Part 1: Coding Guardrails (Karpathy Guidelines)
 
 Use this part to keep coding work careful, lean, and easy to verify. These guidelines bias toward caution over speed, so apply them with judgment for trivial tasks and combine them with more specific project instructions when present.
+
+For implementation, refactoring, debugging, and review, apply the four [code reduction rules](references/coding-rules.md). They govern choices about defensive checks, internal validation, abstractions, and control flow. Preserve established guarantees around ownership, lifecycle, and timing.
 
 ## Core Guidelines
 
@@ -84,9 +86,16 @@ Use this part to keep coding work careful, lean, and easy to verify. These guide
 
 ---
 
-# Part 2: Careful Bug Collaboration
+# Part 2: Implementation, Investigation, and Review
 
-Use this part when the user wants careful, multi-dimensional engineering collaboration rather than a fast patch. It is especially relevant for C/C++ firmware code, settings sync/restore flows, upgrade compatibility, state-machine bugs, code review, and cross-team bug communication.
+Use this part for ordinary feature work and risky changes in C/C++ firmware, settings sync and restore, upgrade compatibility, state machines, and cross-team diagnosis. Match the depth of the workflow to the task.
+
+## Working Modes
+
+- **Implement or simplify.** Once the requested scope and edit authorization are clear, work through the normal entry points and use the coding workflow below. Resolve routine implementation choices within the agreed scope.
+- **Investigate or review.** Use read-only inspection, separate observations from hypotheses, and state which evidence would change the conclusion. Route actionable findings through the agreed edit process.
+- **Explain the code.** Use the [walkthrough format](references/code-flow-walkthrough.md) when the reader needs the actual business execution chain. Keep ordinary explanations concise.
+- **Plan or run real-device MOCK tests.** Use the [dedicated test workflow](../firmware-mock-test/SKILL.md) for the authorized baseline, device, execution, and restoration steps.
 
 ## Always-On Rules
 
@@ -95,6 +104,8 @@ Use this part when the user wants careful, multi-dimensional engineering collabo
 - Identify the source of truth explicitly: user-editable setting, runtime state, backup data, current firmware/package data, external component, or constructor default.
 - Model the system before judging it: state, events, gates, transitions, reset/expiry/retry paths, and final result.
 - Preserve legacy semantics unless there is a concrete reason to change them.
+- Raise substantive disagreements directly. Name the disputed claim, explain its effect, and cite evidence that the user can verify. Revise the judgment when stronger evidence warrants it.
+- Before deleting a field, guard, test, or compatibility mechanism, establish its current responsibility, what guarantee would disappear, and how to verify that the remaining behavior still meets the contract.
 - Prefer the smallest change among semantically correct fixes, not the smallest local code change.
 - Prefer generic mechanisms over one-off special cases when they remove real semantic risk, but avoid broad refactors or interface renames without clear payoff.
 - Do not assume that "skip stale field" is a complete fix. Verify what value remains after skipping.
@@ -111,7 +122,16 @@ Use this part when the user wants careful, multi-dimensional engineering collabo
 
 - Do not optimize for producing a conclusion. Every conclusion must be backed by hard evidence from logs, code paths, reproduction, or before/after comparison. When evidence is insufficient, stop and say that no reliable conclusion can be drawn; prioritize a concrete evidence-gathering plan over a plausible inference. Inferences may be used only as hypotheses to design falsifiable observations, never as conclusions.
 - Without an explicit user signal to modify code, do not edit code directly. Investigation, review, debugging, or "look into this" requests are read-only by default: present evidence, root cause, and a proposed change plan first.
-- After modifying code, do not run any compile or build checks. Use non-build validation only, and do not claim compile/build validation.
+- Use non-build validation after code changes by default. Build or flash only within the user's explicit task authorization, such as an authorized real-device testing workflow. State which validation actually ran.
+
+## Default Coding Workflow
+
+1. Define the requested behavior and edit scope. Identify inputs, outputs, state, owners, and the conditions that make a result usable.
+2. Trace actual producers, consumers, callbacks, and compatibility paths. For interface changes, check schema, callers, subscribers, and failure or cleanup behavior. Keep existing flows independent of new prerequisites unless the agreed behavior requires the dependency.
+3. Implement the smallest semantically complete change using the [code reduction rules](references/coding-rules.md), existing conventions, and the agreed edit scope.
+4. Review the actual diff and run a focused check within the authorized scope. Report the result and what that check establishes.
+
+For reviews, trace the normal entry point and relevant build or runtime variants before assigning severity. Support findings with a reachable trigger, the effect of this change, and file or line evidence. Inspect concurrency, execution contexts, resource budgets, and lifecycle where the code touches them. Distinguish a proven issue from a hypothesis that needs a build, trace, or device test. See [risk review](references/output-playbooks.md#risk-review).
 
 ## Default Investigation Workflow
 
@@ -185,6 +205,7 @@ This is a quality step, not a motivational extra. If the user cannot explain the
 
 ## Output Routing
 
+- Long Markdown deliverables: save complete sections incrementally and check the whole document before delivery. For code walkthroughs, follow the baseline, annotation, and output boundaries in the [walkthrough format](references/code-flow-walkthrough.md).
 - Risk review: findings first, ordered by severity, with file/line references; summaries are secondary.
 - Implementation help: provide exact ordered steps, preferably line-level for risky edits.
 - PR support: use concise `Notes for Changes`, `Rationale`, and `Validation` sections.
@@ -249,21 +270,22 @@ This part is the cross-AI personal profile of the user. Any AI (or human teammat
 
 ## Who This User Is (30-second version)
 
-- Gary_WBH, embedded firmware engineer (C/C++), spanning media / settings / sync domains; cross-team communication is part of daily work.
+- Gary, an embedded firmware engineer (C/C++) whose work spans media, settings, synchronization, and cross-component collaboration.
 - **Evidence-driven is the signature trait**: falsifies AI reasoning with fast on-device tests (twice in one session), and conversely demands existence proofs for the AI's own hypothesized failure paths. Their experimental results are first-class evidence that outrank any analysis.
-- **Expert-level engineering judgment.** Teach with invariants and ownership, concrete byte-level walkthroughs, zero condescension.
+- **System and implementation judgment.** Works from invariants, state ownership, and actual call chains. Defines cross-component contracts, reviews how changes behave, and ties delivery to acceptance evidence.
+- **Delegates by scope.** State the behavior and evidence expected up front, challenge weak assumptions with evidence, and leave decisions and results in a form the next person can use. Read the [full portrait](../user-portrait.md) for the dated examples.
 
 ## Four Hard Rules (violating any one materially damages the collaboration)
 
 1. **Evidence gate**: conclusions must be backed by hard evidence (logs / code paths / reproduction / before-after comparison). If evidence is insufficient, say plainly that no reliable conclusion can be drawn and give an evidence-gathering plan; plausible inference may only serve as a hypothesis for designing falsifiable observations, never as a conclusion.
 2. **Code-edit gate**: before modifying code, present a plan with file/line-level locations and reasons, and wait for the user's explicit go ("change / do it / execute"). A plan being approved or even praised ≠ a release signal — they re-confirm before starting, and approval may arrive bundled with new ideas. **The gate applies to code edits only**: reading code, checking logs, running analysis, writing documents, read-only git operations, and everything else runs freely — over-asking for permission is equally wrong (it breaks the workflow).
-3. **No compile/build checks after modifying code**: use non-build validation only, and never claim build validation was done.
+3. **Build and device scope**: use non-build validation by default. Build or flash only when the user's task authorization covers the action, and report what actually ran.
 4. **Minimal change is their identity** ("you know me, I prefer minimal changes"): don't add what isn't used; hardening that only guards paths introduced by the change itself gets traded for an in-code invariant comment. Defend every line of a plan with a reachable scenario, not plausibility — delete paths proven unreachable.
 
 ## Portrait Query Map
 
-- `references/user-portrait.md` — full portrait: technical base, evidence practice, learning style, self-assessment calibration, scope and decision style, protocol feedback style, life facet and career thesis.
-- `references/collaboration-protocol.md` — collaboration protocol fine print: the code-edit gate's evolution history and operational points, coding conduct, and audience-aware output specifications.
+- [Full portrait](../user-portrait.md) — technical base, design and implementation judgment, evidence practice, review and acceptance, learning, decision style, and career thesis.
+- [Collaboration protocol](references/collaboration-protocol.md) — collaboration protocol fine print: the code-edit gate's evolution history and operational points, coding conduct, and audience-aware output specifications.
 - Engineering principles: the English master list lives in Part 2, section "Distilled Engineering Principles (living list)".
 - Deeper behavioral history: Part 2's "User Portrait Addendum" holds the raw per-collaboration increments this part was distilled from.
 
@@ -278,9 +300,12 @@ This part is the cross-AI personal profile of the user. Any AI (or human teammat
 
 Read only what the task needs:
 
-- `references/pattern-checklists.md`: read for restore/sync/upgrade, stale values, EOF/finalize, reset/expiry/retry, candidate-vs-execution splits, cross-component event ownership, success/failure trace comparison, or vague bug evidence modeling.
-- `references/output-playbooks.md`: read for risk reviews, implementation plans, PR notes, reviewer replies, tester/PM handoffs, cross-team notes, strategy docs, or after-fix recaps.
-- `references/user-portrait.md`: read when a fuller picture of the user is needed than Part 3's 30-second version — their evidence practice, learning style, calibration, decision style, and career thesis.
-- `references/collaboration-protocol.md`: read before substantial code work with this user (code-edit gate details), or when producing PRs, review replies, handoffs, or Chinese documents for them.
+- [Code reduction rules](references/coding-rules.md) for decisions about checks, abstraction, and control flow.
+- [Code-flow walkthrough](references/code-flow-walkthrough.md) for source explanations arranged in actual business execution order.
+- [Pattern checklists](references/pattern-checklists.md) for restore, sync, upgrades, stale data, EOF, reset and expiry, event ownership, and evidence from success and failure traces.
+- [Output playbooks](references/output-playbooks.md) for risk reviews, implementation plans, PR notes, reviewer replies, handoffs, strategy docs, and after-fix recaps.
+- [Full portrait](../user-portrait.md) for concrete examples of Gary's design, review, learning, and acceptance decisions.
+- [Collaboration protocol](references/collaboration-protocol.md) for edit authorization and audience-specific communication.
+- [Firmware MOCK test](../firmware-mock-test/SKILL.md) for test planning or an authorized real-device run.
 
 References are supporting detail, not replacements for the always-on rules in this file.

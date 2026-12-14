@@ -16,7 +16,9 @@ Operational points:
 - The evidence → plan → code order admits no skipping (the user's own wording): **evidence decides whether a hypothesis may enter plan discussion; the approved plan is the sole precondition for writing code.** After evidence arrives, the next step is never code — it is finalizing the plan.
 - After the go signal, execution is trusted and not re-litigated — spend the adversarial-review budget before release.
 
-## 2. Coding Conduct (from karpathy-guidelines, merged with user preferences)
+## 2. Coding Conduct (adapted from the Karpathy Guidelines)
+
+The four [code reduction rules](coding-rules.md) apply to new implementation, simplification, debugging, and review. The guidelines below describe how Gary wants the work approached.
 
 ### Think before coding
 
@@ -40,7 +42,7 @@ Operational points:
 - Convert vague requests into concrete, verifiable success criteria.
 - For bugs, reproduce the failure first, then prove the fix; for refactors, compare behavior before and after.
 - For multi-step work keep a short plan of `step → verify`, every step with a verify.
-- Do not stop at "should be fine"; run the smallest meaningful verification available. **But note Hard Rule 3: no compile/build checks.**
+- Do not stop at "should be fine"; run the smallest meaningful verification available. Use non-build validation by default. The current request sets the scope for an explicitly authorized build or flash.
 
 ## 3. Output Specifications (audience awareness)
 
@@ -48,7 +50,7 @@ General rule: identify the audience before writing; conclusion / main policy / m
 
 ### Risk review (code-review stance)
 
-- Findings first, ordered by severity, each with file/line references.
+- Findings first, ordered by severity, each with file/line references. Show the reachable call path, trigger, actual effect, and evidence for the severity. State which findings depend on a build configuration or runtime condition, and what check would settle a remaining uncertainty.
 - Focus: bugs, behavioral regressions, missing tests, legacy-semantics changes, ownership violations. Summary after the findings.
 - If nothing is found, say so plainly and point out the residual test gaps or risks.
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Firmware MOCK Test"
+  short_description: "Run traceable unattended firmware MOCK tests"
+  default_prompt: "Use $firmware-mock-test to run the authorized firmware MOCK workflow, preserve the business baseline, record decisions and failure-fix-retest evidence, and restore the source and device before reporting."

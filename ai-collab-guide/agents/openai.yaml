@@ -1,0 +1,4 @@
+interface:
+  display_name: "AI Collab Guide"
+  short_description: "Design, review, and validate code with Gary"
+  default_prompt: "Use $ai-collab-guide to establish the behavior and scope, review the actual code paths, and make the validation evidence clear."

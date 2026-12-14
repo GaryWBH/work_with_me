@@ -20,7 +20,9 @@ Use a code-review stance:
 - focus on bugs, behavioral regressions, missing tests, legacy semantic changes, and ownership violations
 - summaries are secondary and should come after findings
 
-If no issues are found, say that clearly and mention residual test gaps or risks.
+For each finding, identify the affected path or configuration, the reachable trigger, the behavior this diff changes, and the consequence. Inspect the normal caller before judging an isolated branch. For embedded work, include relevant execution contexts, callbacks, queue or memory budgets, and build variants when they can affect the finding. Use the repository's severity scale and reserve blocking severity for issues whose evidence and impact support it.
+
+Mark hypotheses that need a targeted build, trace, or device run separately from findings established by inspection. State which validation ran and which paths remain unverified. If no actionable issues are found, say so and name residual test gaps.
 
 ## Line-Level Implementation Plan
 
